@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindIt | Chat with Customer</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <!-- IMPORTANT: Add logout.js script -->
+  <script type="module" src="logout.js"></script>
+
+  <style>
+    :root {
+      --green: #2f8d46;
+      --light: #f8f9fa;
+      --shadow: 0 4px 10px rgba(0,0,0,0.08);
+      --radius: 14px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+      background: var(--light);
+      color: #333;
+      line-height: 1.6;
+    }
+
+    .main-content {
+      margin-left: 240px;
+      padding: 0;
+      width: calc(100% - 240px);
+      min-height: 100vh;
+      transition: margin-left 0.4s ease;
+    }
+
+    .chat-header {
+      background: white;
+      padding: 14px 20px;
+      border-bottom: 1px solid #ddd;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: fixed;
+      top: 0;
+      left: 240px;
+      right: 0;
+      z-index: 100;
+      height: 60px;
+    }
+
+    .chat-header h3 {
+      margin: 0;
+      color: var(--green);
+      font-weight: 600;
+      font-size: 17px;
+      text-transform: capitalize;
+    }
+
+    /* ===== MOBILE NAVBAR STYLES ===== */
+    .mobile-navbar {
+      display: none;
+      background: #d4edda;
+      padding: 0.5rem 1rem;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+      height: 50px;
+      border-bottom: 1px solid rgba(47, 141, 70, 0.2);
+    }
+
+    .mobile-navbar .nav-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .sidebar-toggle {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      width: 30px;
+      height: 25px;
+    }
+
+    .sidebar-toggle span {
+      display: block;
+      height: 3px;
+      width: 100%;
+      background-color: var(--green);
+      border-radius: 2px;
+    }
+
+    .mobile-navbar .nav-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--green);
+    }
+
+    /* ===== MOBILE PROFILE DROPDOWN STYLES ===== */
+    .mobile-profile-section {
+      position: relative;
+    }
+
+    .mobile-profile-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--green);
+      font-size: 20px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .mobile-profile-dropdown {
+      display: none;
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background: white;
+      width: 200px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      border-radius: 8px;
+      z-index: 1001;
+      margin-top: 5px;
+      border: 1px solid #e0e0e0;
+      padding: 15px;
+    }
+
+    .mobile-profile-dropdown.show {
+      display: block;
+    }
+
+    .user-info {
+      text-align: center;
+      margin-bottom: 15px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .user-info .greeting {
+      font-weight: 600;
+      color: var(--green);
+      font-size: 14px;
+      margin-bottom: 5px;
+    }
+
+    .user-info .role {
+      font-size: 12px;
+      color: #666;
+      background: #eaf7ee;
+      padding: 2px 8px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border: none;
+      background: none;
+      width: 100%;
+      cursor: pointer;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    .dropdown-item:hover {
+      background: #eaf7ee;
+    }
+
+    .dropdown-item i {
+      width: 16px;
+      color: var(--green);
+    }
+
+    .mobile-profile-btn i {
+      font-size: 24px;
+      color: var(--green);
+    }
+
+    /* PREMIUM 3-DOTS MENU DESIGN */
+    .menu-btn {
+      background: none;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      color: var(--green);
+      padding: 8px 12px;
+      border-radius: 50%;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .menu-btn:hover {
+      background: rgba(47, 141, 70, 0.1);
+      transform: scale(1.1);
+    }
+
+    .menu-btn:active {
+      transform: scale(0.95);
+    }
+
+    .dropdown {
+      display: none;
+      position: absolute;
+      right: 20px;
+      top: 50px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      overflow: hidden;
+      z-index: 2000;
+      min-width: 180px;
+      border: 1px solid #eaeaea;
+    }
+
+    .dropdown a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      color: #333;
+      text-decoration: none;
+      font-size: 14px;
+      transition: all 0.2s ease;
+      border-bottom: 1px solid #f5f5f5;
+    }
+
+    .dropdown a:last-child {
+      border-bottom: none;
+    }
+
+    .dropdown a:hover {
+      background: linear-gradient(135deg, #2f8d46, #3fa75c);
+      color: white;
+      transform: translateX(4px);
+    }
+
+    /* Chat Box */
+    .chat-box {
+      flex: 1;
+      padding: 80px 20px 70px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--light);
+      min-height: 100vh;
+    }
+
+    .chat-input {
+      display: flex;
+      align-items: center;
+      background: #fff;
+      border-top: 1px solid #ddd;
+      padding: 15px 20px;
+      gap: 10px;
+      position: fixed;
+      bottom: 0;
+      left: 240px;
+      right: 0;
+      z-index: 100;
+    }
+
+    .chat-input input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .chat-input input:focus {
+      border-color: var(--green);
+    }
+
+    .chat-input button {
+      background: var(--green);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.25s;
+      min-width: 80px;
+    }
+
+    .chat-input button:hover {
+      background: #256f38;
+    }
+
+    /* OPTIMIZED MESSAGE BUBBLES */
+    .message {
+      max-width: 75%;
+      width: fit-content;
+      padding: 12px 16px;
+      border-radius: 18px;
+      font-size: 14px;
+      line-height: 1.4;
+      word-wrap: break-word;
+      word-break: break-word;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      position: relative;
+      margin-bottom: 10px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    /* Right side - dikit sa kanan */
+    .you {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #2f8d46, #3fa75c);
+      color: white;
+      border-bottom-right-radius: 6px;
+      margin-right: 0;
+      text-align: left;
+    }
+
+    /* Left side - dikit sa kaliwa */
+    .customer {
+      align-self: flex-start;
+      background: #fff;
+      border: 1px solid #e2e2e2;
+      color: #333;
+      border-bottom-left-radius: 6px;
+      margin-left: 0;
+      text-align: left;
+    }
+
+    .message-content {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .message-text {
+      margin-bottom: 6px;
+    }
+
+    .message-time {
+      font-size: 11px;
+      opacity: 0.8;
+      text-align: right;
+      margin-top: 4px;
+    }
+
+    .order-info {
+      margin-top: 8px;
+      padding: 8px 0;
+      width: 100%;
+      text-align: left;
+    }
+
+    .toggle-btn {
+      display: inline-block;
+      background: white;
+      color: var(--green);
+      border: 1px solid var(--green);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: 0.25s;
+      margin-right: 10px;
+    }
+    
+    .toggle-btn:hover { 
+      background: var(--green); 
+      color: white; 
+    }
+
+    .delivery-info {
+      font-size: 12px;
+      color: #666;
+      display: inline-block;
+    }
+
+    .you::after, .customer::after {
+      content: "";
+      position: absolute;
+      width: 0;
+      height: 0;
+      border-style: solid;
+    }
+    .you::after {
+      right: -6px;
+      bottom: 0;
+      border-width: 6px 0 0 6px;
+      border-color: transparent transparent transparent #3fa75c;
+    }
+    .customer::after {
+      left: -6px;
+      bottom: 0;
+      border-width: 6px 6px 0 0;
+      border-color: transparent #e5e5e5 transparent transparent;
+    }
+
+    /* SIMPLE DATE DIVIDERS - TEXT ONLY */
+    .date-divider {
+      text-align: center;
+      margin: 20px 0;
+      color: #666;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    /* ✅ ENHANCED SIDEBAR STYLES */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 240px;
+      height: 100vh;
+      background: linear-gradient(180deg, #2f8d46 0%, #1a4d2a 100%);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      padding-top: 25px;
+      box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+      transition: all 0.4s ease;
+      z-index: 1000;
+      overflow-y: auto;
+    }
+
+    .sidebar .logo {
+      text-align: center;
+      margin-bottom: 35px;
+      padding: 0 20px;
+    }
+
+    .sidebar .logo img {
+      width: 100px;
+      height: auto;
+    }
+
+    .menu {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 0 15px;
+      flex: 1;
+    }
+
+    .menu a {
+      color: white;
+      text-decoration: none;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 15px;
+      border-radius: 10px;
+      transition: all 0.3s ease;
+    }
+
+    .menu a:hover, .menu a.active {
+      background-color: rgba(255, 255, 255, 0.15);
+      transform: translateX(5px);
+    }
+
+    .menu a i {
+      font-size: 18px;
+      width: 20px;
+      text-align: center;
+    }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 998;
+    }
+
+    body.sidebar-active .sidebar-overlay {
+      display: block;
+    }
+
+    /* SCROLLABLE RECEIPT MODAL */
+    .receipt-modal,
+    .report-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.45);
+      justify-content: center;
+      align-items: center;
+      z-index: 3000;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .receipt-modal-content,
+    .report-modal-content {
+      width: 90%;
+      max-width: 460px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+      transform: scale(0.95);
+      animation: modalPop 0.25s ease forwards;
+      position: relative;
+      max-height: 80vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .receipt-header,
+    .report-header {
+      background: var(--green);
+      color: rgb(255, 255, 255);
+      padding: 14px 20px;
+      font-weight: 600;
+      text-align: center;
+      font-size: 16px;
+      letter-spacing: 0.3px;
+      flex-shrink: 0;
+    }
+
+    .receipt-content {
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+      max-height: calc(80vh - 120px);
+    }
+
+    .receipt-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .receipt-table thead {
+      background: #eaf3ec;
+      color: #2f8d46;
+      font-weight: 600;
+    }
+
+    .receipt-table th,
+    .receipt-table td {
+      padding: 8px;
+      border: 1px solid #e0e0e0;
+    }
+
+    .receipt-table tfoot {
+      border-top: 2px solid #2f8d46;
+      font-weight: 600;
+    }
+
+    .receipt-table tfoot th {
+      text-align: right;
+      padding: 8px;
+    }
+
+    .receipt-table tfoot td {
+      color: #2f8d46;
+      padding: 8px;
+    }
+
+    .report-body {
+      padding: 20px 25px;
+      background: #f9fafb;
+    }
+
+    .report-body label {
+      display: block;
+      font-weight: 600;
+      color: #333;
+      margin-top: 10px;
+      margin-bottom: 5px;
+    }
+
+    .report-body select,
+    .report-body textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+      resize: none;
+      transition: border 0.2s;
+    }
+
+    .report-body select:focus,
+    .report-body textarea:focus {
+      border-color: var(--green);
+      outline: none;
+    }
+
+    .report-modal-buttons {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn-cancel, .btn-submit {
+      flex: 1;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.25s;
+      font-size: 14px;
+    }
+
+    .btn-cancel {
+      background: #e9ecef;
+      color: #333;
+    }
+    .btn-cancel:hover { background: #d6d8da; }
+
+    .btn-submit {
+      background: var(--green);
+      color: white;
+    }
+    .btn-submit:hover { background: #256f38; }
+
+    .close-modal {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      font-size: 18px;
+      color: white;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .message {
+        max-width: 85%;
+      }
+      
+      .main-content {
+        margin-top: 50px;
+        margin-left: 0;
+        width: 100%;
+      }
+      
+      /* FIX: Show chat header on mobile */
+      .chat-header {
+        left: 0;
+        padding: 12px 15px;
+        height: 50px;
+        display: flex;
+        top: 50px; /* Position below mobile navbar */
+      }
+      
+      .chat-box {
+        padding: 110px 15px 60px; /* Increased top padding to account for both navbars */
+      }
+      
+      .chat-input {
+        left: 0;
+        padding: 10px 15px;
+      }
+      
+      .mobile-navbar {
+        display: block;
+      }
+      
+      .mobile-navbar .nav-title {
+        margin-right: auto;
+        margin-left: 15px;
+      }
+
+      .receipt-modal-content {
+        width: 95%;
+        max-height: 85vh;
+      }
+
+      .receipt-content {
+        max-height: calc(85vh - 120px);
+      }
+
+      .receipt-table {
+        font-size: 13px;
+      }
+
+      .receipt-table th,
+      .receipt-table td {
+        padding: 6px;
+      }
+
+      .sidebar {
+        left: -240px;
+      }
+      
+      .sidebar.active {
+        left: 0;
+      }
+    }
+
+    @media (min-width: 769px) {
+      .mobile-navbar {
+        display: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .message {
+        max-width: 90%;
+        padding: 10px 14px;
+        font-size: 13px;
+      }
+      
+      .chat-header h3 {
+        font-size: 16px;
+      }
+      
+      .dropdown {
+        right: 10px;
+        min-width: 160px;
+      }
+      
+      .you {
+        margin-right: 0;
+      }
+      
+      .customer {
+        margin-left: 0;
+      }
+      
+      .date-divider {
+        font-size: 11px;
+        margin: 15px 0;
+      }
+
+      .receipt-table {
+        font-size: 12px;
+      }
+
+      .receipt-table th,
+      .receipt-table td {
+        padding: 4px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Mobile Navbar - WITH PROFILE SECTION -->
+  <nav class="mobile-navbar">
+    <div class="nav-content">
+      <button class="sidebar-toggle" id="mobileSidebarToggle">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <!-- MOBILE PROFILE SECTION -->
+      <div class="mobile-profile-section">
+        <button class="mobile-profile-btn" id="mobileProfileBtn">
+          <i class="fas fa-user-circle" id="mobileProfileIcon"></i>
+        </button>
+        <div class="mobile-profile-dropdown" id="mobileProfileDropdown">
+          <div class="user-info">
+            <div class="greeting" id="mobileUserGreeting">Hi, Supplier</div>
+            <div class="role" id="mobileUserRole">Supplier</div>
+          </div>
+          <button class="dropdown-item" id="mobileMyProfileBtn">
+            <i class="fas fa-user"></i> My Profile
+          </button>
+          <!-- IMPORTANT: Make sure this ID matches logout.js -->
+          <button class="dropdown-item" id="mobileLogoutBtn">
+            <i class="fas fa-sign-out-alt"></i> Log Out
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <div class="logo">
+      <img src="assets/images/Minimalist_color_Canva-removebg-preview.png" alt="FindIt Logo" />
+    </div>
+    <div class="menu">
+      <a href="supplier-home.html"><i class="fas fa-home"></i> Home</a>
+      <a href="supplier-messages.html" class="active"><i class="fas fa-envelope"></i> Messages</a>
+      <a href="supplier-transaction.html"><i class="fas fa-receipt"></i> Transaction</a>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main-content">
+    <div class="chat-header">
+      <div style="display:flex; align-items:center; gap:15px;">
+        <button onclick="window.location.href='supplier-messages.html#confirmedTab'" style="background:none; border:none; font-size:18px; cursor:pointer; color: var(--green);">
+          <i class="fas fa-arrow-left"></i>
+        </button>
+        <h3 id="customerName">Customer Name</h3>
+      </div>
+      <div style="position:relative;">
+        <button class="menu-btn"><i class="fas fa-ellipsis-v"></i></button>
+        <div class="dropdown" id="dropdownMenu">
+          <a href="supplier-home.html"><i class="fas fa-home"></i>Back to Homepage</a>
+          <a href="#" onclick="openReportModal()"><i class="fas fa-flag"></i>Report this Customer</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-box" id="chatBox">
+      <!-- Real messages will be loaded from Firebase -->
+    </div>
+
+    <div class="chat-input">
+      <input type="text" id="messageInput" placeholder="Type a message..." />
+      <button id="sendBtn">Send</button>
+    </div>
+  </div>
+
+  <!-- Receipt Modal -->
+  <div class="receipt-modal" id="receiptModal">
+    <div class="receipt-modal-content">
+      <span class="close-modal" onclick="closeReceiptModal()">&times;</span>
+      <div class="receipt-header"><h3>Receipt Details</h3></div>
+      <div class="receipt-content" id="receiptContent">
+        <!-- Receipt content will be loaded here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Report Modal -->
+  <div class="report-modal" id="reportModal">
+    <div class="report-modal-content">
+      <span class="close-modal" onclick="closeReportModal()">&times;</span>
+      <div class="report-header"><h3>Report Customer</h3></div>
+      <div class="report-body">
+        <label>Type of Problem</label>
+        <select id="reportCategory">
+          <option value="">Select Issue Type</option>
+          <option>Fake Order</option>
+          <option>Scam Attempt</option>
+          <option>Harassment</option>
+          <option>Spam</option>
+          <option>Payment Issues</option>
+          <option>Others</option>
+        </select>
+        <label>Tell Us More</label>
+        <textarea id="reportDescription" rows="4" placeholder="Describe what happened..."></textarea>
+        <div class="report-modal-buttons">
+          <button class="btn-cancel" onclick="closeReportModal()">Cancel</button>
+          <button class="btn-submit" id="submitReport">Submit</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Script -->
+  <script>
+    const mobileSidebarToggle = document.getElementById("mobileSidebarToggle");
+    const sidebar = document.getElementById("sidebar");
+    const sidebarOverlay = document.getElementById("sidebarOverlay");
+    
+    // MOBILE PROFILE FUNCTIONALITY
+    const mobileProfileBtn = document.getElementById("mobileProfileBtn");
+    const mobileProfileDropdown = document.getElementById("mobileProfileDropdown");
+    const mobileMyProfileBtn = document.getElementById("mobileMyProfileBtn");
+
+    mobileSidebarToggle.addEventListener("click", () => {
+      sidebar.classList.add("active");
+      document.body.classList.add("sidebar-active");
+    });
+
+    sidebarOverlay.addEventListener("click", () => {
+      sidebar.classList.remove("active");
+      document.body.classList.remove("sidebar-active");
+    });
+
+    document.querySelectorAll('.sidebar .menu a').forEach(link => {
+      link.addEventListener('click', () => {
+        if (window.innerWidth <= 768) {
+          sidebar.classList.remove("active");
+          document.body.classList.remove("sidebar-active");
+        }
+      });
+    });
+
+    // MOBILE PROFILE EVENT LISTENERS
+    mobileProfileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      mobileProfileDropdown.classList.toggle('show');
+    });
+
+    document.addEventListener('click', () => {
+      mobileProfileDropdown.classList.remove('show');
+    });
+
+    mobileProfileDropdown.addEventListener('click', (e) => e.stopPropagation());
+
+    mobileMyProfileBtn.addEventListener('click', () => {
+      window.location.href = 'supplier-profile-page.html';
+    });
+
+    // Premium 3-dots menu toggle
+    document.querySelector(".menu-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const menu = document.getElementById("dropdownMenu");
+      menu.style.display = menu.style.display === "block" ? "none" : "block";
+    });
+
+    document.addEventListener("click", () => {
+      document.getElementById("dropdownMenu").style.display = "none";
+    });
+
+    // Modal functions
+    window.openReportModal = () => {
+      document.getElementById("reportModal").style.display = "flex";
+      document.getElementById("dropdownMenu").style.display = "none";
+    };
+    
+    window.closeReportModal = () => document.getElementById("reportModal").style.display = "none";
+    
+    window.closeReceiptModal = () => document.getElementById("receiptModal").style.display = "none";
+    
+    // Receipt modal function - SCROLLABLE
+    window.openReceiptModal = function (receipt) {
+      const modal = document.getElementById("receiptModal");
+      const content = document.getElementById("receiptContent");
+      if (!receipt) return;
+      
+      content.innerHTML = `
+        <table class="receipt-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Qty</th>
+              <th>Price</th>
+              <th>Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${receipt.products.map(p => `
+              <tr>
+                <td>${p.name}</td>
+                <td>${p.qty}</td>
+                <td>₱${Number(p.price).toFixed(2)}</td>
+                <td>₱${Number(p.subtotal || p.qty * p.price).toFixed(2)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th colspan="3" style="text-align:right;">Total</th>
+              <td style="color:#2f8d46;">₱${Number(receipt.total).toFixed(2)}</td>
+            </tr>
+          </tfoot>
+        </table>
+      `;
+      modal.style.display = "flex";
+    };
+
+    // CRITICAL FIX: Add initialization for logout buttons after DOM loads
+    document.addEventListener('DOMContentLoaded', function() {
+      // Let logout.js handle the logout functionality
+      console.log('Supplier Chat page loaded - logout.js should handle logout buttons');
+    });
+  </script>
+
+  <!-- Firebase Logic - WITH COMPLETE USER PROFILE LOADING FOR MOBILE ONLY -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { 
+      getFirestore, collection, query, where, onSnapshot, orderBy, addDoc, getDocs, doc, updateDoc, serverTimestamp, getDoc 
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+
+    // Firebase Config
+    const firebaseConfig = {
+      apiKey: "AIzaSyDzCYriiINDxB0lTzkOR3_1po8QE3VgBi0",
+      authDomain: "findit-auth-cc584.firebaseapp.com",
+      projectId: "findit-auth-cc584",
+      storageBucket: "findit-auth-cc584.appspot.com",
+      messagingSenderId: "840740649159",
+      appId: "1:840740649159:web:7860da2f934b76587b26e2"
+    };
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    let currentUser = null;
+
+    // COMPLETE USER PROFILE LOADING FOR MOBILE ONLY
+    async function loadCompleteUserProfile(user) {
+      try {
+        const userRef = doc(db, "users", user.uid);
+        const userSnap = await getDoc(userRef);
+        
+        if (userSnap.exists()) {
+          const userData = userSnap.data();
+          
+          // Update greetings with first name
+          const firstName = userData.fullname ? userData.fullname.split(' ')[0] : userData.businessName || 'Supplier';
+          
+          // Update mobile greetings only
+          document.getElementById("mobileUserGreeting").textContent = `Hi, ${firstName}`;
+          
+          // Update role
+          const role = userData.role || userData.type || 'supplier';
+          const roleDisplay = role === 'supplier' ? 'Supplier' : 
+                            role === 'retailer' ? 'Retailer' : 
+                            role === 'admin' ? 'Admin' : 'User';
+          document.getElementById("mobileUserRole").textContent = roleDisplay;
+          
+          // Update profile photo for mobile only
+          updateProfilePhoto(userData.profilePhoto, "mobileProfileIcon");
+        }
+      } catch (error) {
+        console.error("Error loading user profile:", error);
+      }
+    }
+
+    // FUNCTION TO UPDATE PROFILE PHOTO
+    function updateProfilePhoto(profilePhoto, elementId) {
+      const profileElement = document.getElementById(elementId);
+      
+      if (profilePhoto && !profilePhoto.includes('via.placeholder.com')) {
+        // Replace icon with profile photo
+        profileElement.style.backgroundImage = `url(${profilePhoto})`;
+        profileElement.style.backgroundSize = 'cover';
+        profileElement.style.backgroundPosition = 'center';
+        profileElement.style.width = '32px';
+        profileElement.style.height = '32px';
+        profileElement.style.borderRadius = '50%';
+        profileElement.style.display = 'inline-block';
+        profileElement.className = '';
+        profileElement.innerHTML = ''; // Remove any icon
+      } else {
+        // Show default icon if no profile photo
+        profileElement.style.backgroundImage = '';
+        profileElement.style.backgroundSize = '';
+        profileElement.style.backgroundPosition = '';
+        profileElement.style.width = '';
+        profileElement.style.height = '';
+        profileElement.style.borderRadius = '';
+        profileElement.style.display = '';
+        profileElement.className = 'fas fa-user-circle';
+        profileElement.innerHTML = ''; // Ensure no background image interferes
+      }
+    }
+
+    // Auth state listener
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        currentUser = user;
+        await loadCompleteUserProfile(user);
+      }
+    });
+
+    // DOM Elements
+    const chatBox = document.getElementById("chatBox");
+    const customerNameEl = document.getElementById("customerName");
+    const messageInput = document.getElementById("messageInput");
+    const sendBtn = document.getElementById("sendBtn");
+
+    const chatData = JSON.parse(localStorage.getItem("chatData"));
+    const supplierId = localStorage.getItem("supplierId");
+    const retailerId = chatData?.retailerId;
+    const retailerName = chatData?.retailerName || "Customer";
+
+    customerNameEl.textContent = retailerName;
+
+    // Unique key to isolate conversation
+    const conversationKey = `${supplierId}_${retailerId}`;
+
+    // Clear old chat session if different supplier/retailer
+    const saved = JSON.parse(localStorage.getItem("chatData"));
+    const savedDocId = localStorage.getItem("messageDocId");
+    if (
+      savedDocId &&
+      (saved?.retailerId !== chatData?.retailerId)
+    ) {
+      localStorage.removeItem("messageDocId");
+    }
+
+    // Scroll helper
+    function scrollToBottom() {
+      chatBox.scrollTo({ top: chatBox.scrollHeight, behavior: "smooth" });
+    }
+
+    // Report submission
+    document.getElementById("submitReport").addEventListener("click", async () => {
+      const category = document.getElementById("reportCategory").value.trim();
+      const description = document.getElementById("reportDescription").value.trim();
+      if (!category || !description) {
+        alert("⚠️ Please fill in all fields.");
+        return;
+      }
+      try {
+        await addDoc(collection(db, "reports"), {
+          reporterId: supplierId,
+          retailerId: retailerId,
+          category,
+          description,
+          status: "Pending",
+          date: new Date().toISOString(),
+          type: "supplier_report"
+        });
+        alert("✅ Report submitted successfully!");
+        closeReportModal();
+        document.getElementById("reportCategory").value = "";
+        document.getElementById("reportDescription").value = "";
+      } catch (error) {
+        console.error(error);
+        alert("❌ Failed to submit report.");
+      }
+    });
+
+    // Chat Logic
+    let messageDocId = localStorage.getItem("messageDocId");
+    async function ensureMessageDoc() {
+      if (messageDocId) return messageDocId;
+      const q = query(
+        collection(db, "messages"),
+        where("supplierId", "==", supplierId),
+        where("retailerId", "==", retailerId)
+      );
+      const snap = await getDocs(q);
+      if (!snap.empty) {
+        messageDocId = snap.docs[0].id;
+      } else {
+        const newDoc = await addDoc(collection(db, "messages"), {
+          supplierId,
+          retailerId,
+          createdAt: serverTimestamp(),
+        });
+        messageDocId = newDoc.id;
+      }
+      localStorage.setItem("messageDocId", messageDocId);
+      return messageDocId;
+    }
+
+    // Global variable to track listeners
+    let unifiedUnsub = null;
+
+    // Send chat message
+    sendBtn.addEventListener("click", async () => {
+      const text = messageInput.value.trim();
+      if (!text) return;
+
+      const msgId = await ensureMessageDoc();
+      const chatsRef = collection(db, "messages", msgId, "chats");
+
+      await addDoc(chatsRef, {
+        sender: "supplier",
+        text,
+        supplierId,
+        retailerId,
+        createdAt: serverTimestamp(),
+      });
+
+      await updateDoc(doc(db, "messages", msgId), {
+        lastMessage: text,
+        lastSender: "supplier",
+        timestamp: serverTimestamp(),
+      });
+
+      messageInput.value = "";
+      setTimeout(scrollToBottom, 300);
+    });
+
+    // Unified real-time listener (Orders + Chats)
+    async function listenUnifiedMessages() {
+      if (unifiedUnsub) {
+        unifiedUnsub.forEach((unsub) => unsub());
+        unifiedUnsub = null;
+      }
+      unifiedUnsub = [];
+
+      const msgId = await ensureMessageDoc();
+      const ordersQ = query(
+        collection(db, "messages"),
+        where("supplierId", "==", supplierId),
+        where("retailerId", "==", retailerId),
+        orderBy("timestamp", "asc")
+      );
+      const chatsQ = query(
+        collection(db, "messages", msgId, "chats"),
+        orderBy("createdAt", "desc")
+      );
+
+      let allMessages = [];
+
+      // Listen for orders
+      const unsubOrders = onSnapshot(ordersQ, (snap) => {
+        const orderMsgs = [];
+        snap.forEach((docSnap) => {
+          const data = docSnap.data();
+          if (`${data.supplierId}_${data.retailerId}` !== conversationKey) return;
+          
+          orderMsgs.push({
+            type: "order",
+            sender: "customer",
+            message: data.message || "(No message provided)",
+            receipt: data.receipt,
+            delivery_date: data.delivery_date,
+            timestamp: data.timestamp?.toDate?.() || new Date(),
+          });
+          if (data.reply_message) {
+            orderMsgs.push({
+              type: "order",
+              sender: "supplier",
+              message: data.reply_message,
+              timestamp: data.timestamp?.toDate?.() || new Date(),
+            });
+          }
+        });
+        allMessages = [...allMessages.filter((m) => m.type !== "order"), ...orderMsgs];
+        renderUnified(allMessages);
+      });
+
+      // Listen for chat messages
+      const unsubChats = onSnapshot(chatsQ, (snapshot) => {
+        const chatMsgs = [];
+        snapshot.forEach((c) => {
+          const d = c.data();
+          if (`${d.supplierId}_${d.retailerId}` !== conversationKey) return;
+          chatMsgs.push({
+            type: "chat",
+            sender: d.sender,
+            message: d.text,
+            timestamp: d.createdAt?.toDate?.() || new Date(),
+          });
+        });
+        allMessages = [...allMessages.filter((m) => m.type !== "chat"), ...chatMsgs];
+        renderUnified(allMessages);
+      });
+
+      unifiedUnsub.push(unsubOrders, unsubChats);
+    }
+
+    // COMPLETELY FIXED: Render combined messages with PROPER ORDER
+    function renderUnified(msgs) {
+      chatBox.innerHTML = "";
+      
+     msgs.sort((a, b) => a.timestamp - b.timestamp);
+      let lastDate = null;
+      
+      msgs.forEach((msg) => {
+        // Check if we need a date divider
+        const currentDate = msg.timestamp ? new Date(msg.timestamp).toDateString() : new Date().toDateString();
+        if (currentDate !== lastDate) {
+          const dateDivider = document.createElement("div");
+          dateDivider.className = "date-divider";
+          dateDivider.textContent = msg.timestamp ? 
+            new Date(msg.timestamp).toLocaleDateString() : 
+            new Date().toLocaleDateString();
+          chatBox.appendChild(dateDivider);
+          lastDate = currentDate;
+        }
+        
+        // Create message bubble
+        const messageDiv = document.createElement("div");
+        messageDiv.className = "message " + (msg.sender === "supplier" ? "you" : "customer");
+        
+        const messageContent = document.createElement("div");
+        messageContent.className = "message-content";
+        
+        const messageText = document.createElement("div");
+        messageText.className = "message-text";
+        messageText.textContent = msg.message;
+        messageContent.appendChild(messageText);
+        
+        const messageTime = document.createElement("div");
+        messageTime.className = "message-time";
+        messageTime.textContent = msg.timestamp ? 
+          new Date(msg.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+        messageContent.appendChild(messageTime);
+        
+        messageDiv.appendChild(messageContent);
+        chatBox.appendChild(messageDiv);
+        
+        // Add order info OUTSIDE the bubble ONLY for customer orders
+        if (msg.sender === "customer" && (msg.receipt || msg.delivery_date)) {
+          const orderInfo = document.createElement("div");
+          orderInfo.className = "order-info";
+          
+          if (msg.receipt && msg.receipt.products) {
+            const receiptBtn = document.createElement("button");
+            receiptBtn.className = "toggle-btn";
+            receiptBtn.textContent = "View Receipt";
+            receiptBtn.onclick = () => openReceiptModal(msg.receipt);
+            orderInfo.appendChild(receiptBtn);
+          }
+          
+          if (msg.delivery_date) {
+            const deliveryText = document.createElement("span");
+            deliveryText.className = "delivery-info";
+            deliveryText.textContent = `Expected Delivery: ${msg.delivery_date}`;
+            orderInfo.appendChild(deliveryText);
+          }
+          
+          chatBox.appendChild(orderInfo);
+        }
+      });
+      
+      // CRITICAL: Always scroll to bottom after rendering
+      setTimeout(scrollToBottom, 100);
+    }
+
+    // Initialize listener
+    listenUnifiedMessages();
+
+    // Enter key to send message
+    messageInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") {
+        sendBtn.click();
+      }
+    });
+  </script>
+</body>
+</html>
